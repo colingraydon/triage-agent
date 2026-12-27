@@ -1,0 +1,84 @@
+name: Daily triage
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 8:17 New York time in winter, 9:17 in summer
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send: the real thing | test-email: sends a [TEST] email and records nothing | dry-run: no email, records nothing"
+        type: choice
+        options: [send, test-email, dry-run]
+        default: test-email
+      limit:
+        description: "Review at most this many issues (empty: the config's limit)"
+        type: string
+
+permissions:
+  contents: write   # to save state.json to the state branch
+
+concurrency:
+  group: daily-triage
+  cancel-in-progress: false
+
+env:
+  MODE: ${{ inputs.mode || 'send' }}
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python -m pytest -q
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Restore the record of examined issues
+        run: |
+          mkdir -p data
+          # Stop if the branch exists but can't be read: an empty record would repeat emails.
+          if [ -n "$(git ls-remote --heads origin state)" ]; then
+            git fetch -q --depth=1 origin state
+            git show FETCH_HEAD:state.json > data/state.json
+          fi
+
+      - name: Find and rate issues
+        run: python -m triage run ${LIMIT:+--limit "$LIMIT"}
+        env:
+          LIMIT: ${{ inputs.limit }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+      # Saved before sending, so that a crash in between can't cause a repeat.
+      - name: Save the record
+        if: env.MODE == 'send'
+        run: scripts/save_state.sh
+
+      - name: Send the email
+        id: email
+        if: env.MODE != 'dry-run'
+        run: python -m triage send ${{ env.MODE == 'test-email' && '--test' || '' }}
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+
+      - name: Email failed, so let those issues be tried again
+        if: failure() && steps.email.conclusion == 'failure' && env.MODE == 'send'
+        run: |
+          python -m triage unmark
+          scripts/save_state.sh
+
+      - name: Upload the digest
+        if: env.MODE == 'dry-run'
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest
+          path: out/
