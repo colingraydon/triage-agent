@@ -1,0 +1,298 @@
+# Repositories to watch, by how much a merged PR stands out to a big-tech
+# backend / infrastructure interviewer. All of them had recently merged PRs from
+# several outside contributors when this list was made (December 2026).
+# The tier is a small bonus in the final score, and decides who goes first when
+# there are more new issues than one run can review.
+repos:
+  1:  # Flagship: any infrastructure interviewer knows these
+    # Kubernetes and etcd
+    - kubernetes/kubernetes
+    - kubernetes/autoscaler
+    - kubernetes-sigs/controller-runtime
+    - kubernetes-sigs/karpenter
+    - etcd-io/etcd
+    - etcd-io/raft
+    - etcd-io/bbolt
+    # Observability
+    - prometheus/prometheus
+    - prometheus/alertmanager
+    - open-telemetry/opentelemetry-collector
+    - open-telemetry/opentelemetry-collector-contrib
+    - open-telemetry/opentelemetry-go
+    - open-telemetry/opentelemetry-java
+    - jaegertracing/jaeger
+    - grafana/grafana
+    # RPC, proxies, mesh, networking
+    - grpc/grpc-go
+    - grpc/grpc-java
+    - envoyproxy/envoy
+    - istio/istio
+    - cilium/cilium
+    # Containers
+    - containerd/containerd
+    - opencontainers/runc
+    - moby/moby
+    # Databases, storage, streaming, workflow
+    - cockroachdb/cockroach
+    - cockroachdb/pebble
+    - facebook/rocksdb
+    - ClickHouse/ClickHouse
+    - duckdb/duckdb
+    - redis/redis
+    - valkey-io/valkey
+    - elastic/elasticsearch
+    - apache/airflow
+    - apache/iceberg
+    - temporalio/temporal
+    - nats-io/nats-server
+    - hashicorp/raft
+    - hashicorp/vault
+    # Runtimes and compute
+    - tokio-rs/tokio
+    - ray-project/ray
+    - vllm-project/vllm
+    - spring-projects/spring-boot
+    - rust-lang/rust
+
+  2:  # Strong: widely run in production
+    # Kubernetes ecosystem
+    - kubernetes-sigs/kueue
+    - kubernetes-sigs/gateway-api
+    - kubernetes-sigs/gateway-api-inference-extension
+    - kubernetes-sigs/kind
+    - kubernetes-sigs/kustomize
+    - kubernetes-sigs/cluster-api
+    - kubernetes-sigs/external-dns
+    - kubernetes-sigs/metrics-server
+    - kubernetes-sigs/kubebuilder
+    - kubernetes/minikube
+    - kubernetes/kube-state-metrics
+    - k3s-io/k3s
+    - helm/helm
+    - argoproj/argo-cd
+    - argoproj/argo-workflows
+    - argoproj/argo-rollouts
+    - fluxcd/flux2
+    - crossplane/crossplane
+    - kedacore/keda
+    - cert-manager/cert-manager
+    - tektoncd/pipeline
+    - kyverno/kyverno
+    - open-policy-agent/opa
+    - spiffe/spire
+    - dapr/dapr
+    # Observability
+    - prometheus/client_golang
+    - prometheus/node_exporter
+    - prometheus-operator/prometheus-operator
+    - thanos-io/thanos
+    - cortexproject/cortex
+    - grafana/mimir
+    - grafana/loki
+    - grafana/tempo
+    - grafana/k6
+    - grafana/alloy
+    - grafana/pyroscope
+    - VictoriaMetrics/VictoriaMetrics
+    - open-telemetry/opentelemetry-go-contrib
+    - open-telemetry/opentelemetry-java-instrumentation
+    - open-telemetry/opentelemetry-python
+    - open-telemetry/opentelemetry-python-contrib
+    - open-telemetry/opentelemetry-rust
+    - open-telemetry/opentelemetry-operator
+    - vectordotdev/vector
+    # RPC, proxies, mesh, networking
+    - grpc/grpc
+    - hyperium/tonic
+    - grpc-ecosystem/grpc-gateway
+    - envoyproxy/gateway
+    - envoyproxy/ratelimit
+    - linkerd/linkerd2
+    - coredns/coredns
+    - traefik/traefik
+    - caddyserver/caddy
+    - cloudflare/pingora
+    - hyperium/hyper
+    - tokio-rs/axum
+    - tokio-rs/tracing
+    - hashicorp/memberlist
+    - containernetworking/plugins
+    # Containers and virtualization
+    - containerd/nerdctl
+    - containers/podman
+    - containers/buildah
+    - moby/buildkit
+    - cri-o/cri-o
+    - firecracker-microvm/firecracker
+    - bytecodealliance/wasmtime
+    # Databases, storage, streaming, workflow
+    - tikv/tikv
+    - pingcap/tidb
+    - vitessio/vitess
+    - yugabyte/yugabyte-db
+    - scylladb/scylladb
+    - milvus-io/milvus
+    - qdrant/qdrant
+    - weaviate/weaviate
+    - trinodb/trino
+    - prestodb/presto
+    - opensearch-project/OpenSearch
+    - rook/rook
+    - cloudnative-pg/cloudnative-pg
+    - apache/arrow
+    - apache/arrow-rs
+    - apache/datafusion
+    - apache/iceberg-rust
+    - apache/iceberg-python
+    - apache/iceberg-go
+    - apache/beam
+    - apache/druid
+    - apache/pinot
+    - apache/hudi
+    - delta-io/delta-rs
+    - confluentinc/librdkafka
+    - rabbitmq/rabbitmq-server
+    - nats-io/nats.go
+    - temporalio/sdk-go
+    - cadence-workflow/cadence
+    - opentofu/opentofu
+
+  3:  # Solid: respected, and often friendlier to a first PR
+    - kubernetes-sigs/descheduler
+    - kubernetes-sigs/kwok
+    - kubernetes-sigs/scheduler-plugins
+    - volcano-sh/volcano
+    - karmada-io/karmada
+    - kubevirt/kubevirt
+    - external-secrets/external-secrets
+    - velero-io/velero
+    - knative/serving
+    - knative/eventing
+    - litmuschaos/litmus
+    - chaos-mesh/chaos-mesh
+    - goharbor/harbor
+    - dexidp/dex
+    - falcosecurity/falco
+    - aquasecurity/trivy
+    - sigstore/cosign
+    - google/cadvisor
+    - google/go-containerregistry
+    - prometheus/blackbox_exporter
+    - prometheus/client_python
+    - grpc-ecosystem/go-grpc-middleware
+    - connectrpc/connect-go
+    - juicedata/juicefs
+    - seaweedfs/seaweedfs
+    - cubefs/cubefs
+    - dgraph-io/badger
+    - apache/kvrocks
+    - apache/bookkeeper
+    - apache/rocketmq
+    - apache/paimon
+    - apache/fluss
+    - apache/polaris
+    - apache/arrow-go
+    - apache/opendal
+    - apache/datafusion-ballista
+    - GreptimeTeam/greptimedb
+    - risingwavelabs/risingwave
+    - questdb/questdb
+    - quickwit-oss/tantivy
+    - restatedev/restate
+    - twmb/franz-go
+    - IBM/sarama
+    - segmentio/kafka-go
+    - redis/go-redis
+    - jackc/pgx
+    - uber-go/zap
+    - tower-rs/tower
+    - celery/celery
+    - dagster-io/dagster
+    - PrefectHQ/prefect
+    - resilience4j/resilience4j
+
+# Too many untriaged issues to read them all: only look at the ones a
+# maintainer has given a beginner label.
+beginner_label_only:
+  - rust-lang/rust
+  - ClickHouse/ClickHouse
+  - yugabyte/yugabyte-db
+  - grafana/grafana
+  - elastic/elasticsearch
+  - spring-projects/spring-boot
+
+# Labels that mean "outside contributors welcome". Case-insensitive.
+beginner_labels:
+  - good first issue
+  - good-first-issue
+  - kind/good-first-issue
+  - contributor/good-first-issue
+  - "disposition/good first issue"
+  - "good first issue :baby_chick:"
+  - m/good_first_issue
+  - good starter task
+  - good-start
+  - low-hanging-fruit
+  - low hanging fruit
+  - beginner
+  - beginner-task
+  - exp/beginner
+  - difficulty/easy
+  - difficulty/beginner
+  - easy
+  - easy task
+  - easy win
+  - easy-fix
+  - E-easy
+  - "status: first-timers-only"
+
+# An issue with a label containing any of these words is skipped without
+# spending any Claude usage on it.
+skip_label_words:
+  - proposal
+  - rfc
+  - needs-design
+  - needs design
+  - design-required
+  - question
+  - duplicate
+  - wontfix
+  - invalid
+  - epic
+  - umbrella
+  - tracking
+  - blocked
+  - security
+  - needs-info
+  - needs more info
+  - awaiting-more-evidence
+  - in progress
+  - in-progress
+  - stale
+
+filters:
+  new_issue_days: 7           # any issue this new is considered
+  beginner_label_days: 45     # issues with a beginner label can be older
+  max_comments: 12            # more than this means a debate
+  max_issues_per_run: 120     # caps the Claude usage per day
+  max_per_repo_per_run: 5     # so that one busy repo can't fill the run
+
+claude:
+  orchestrator_model: sonnet
+  classifier_model: sonnet
+  batch_size: 10              # issues per subagent
+  timeout_seconds: 2400
+
+# An issue is emailed only if it passes every one of these.
+thresholds:
+  confidence: 75              # how sure we are that it is small, clear and doable
+  mergeability: 75            # how likely an outsider's PR is to merge smoothly
+  score: 80                   # weighted average of the two, plus the bonuses
+
+scoring:
+  confidence_weight: 0.5
+  mergeability_weight: 0.5
+  freshness_bonus: {2: 5, 7: 3}   # days old or newer: points
+  tier_bonus: {1: 3, 2: 1, 3: 0}
+
+max_per_email: 10
