@@ -38,4 +38,5 @@ def test_dossier_cuts_long_text():
     d = c.dossier(long)
     assert len(d["body"]) < c.BODY_CHARS + 10
     assert len(d["latest_comments"][0]["text"]) < c.COMMENT_CHARS + 10
+    assert c.dossier(issue(body="x" * 10_000 + "I can send a PR"))["body"].endswith("I can send a PR")
     assert d["earlier_prs_closed_without_merging"] == 2

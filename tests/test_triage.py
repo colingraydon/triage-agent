@@ -7,7 +7,7 @@ import yaml
 
 from triage import digest
 from triage.classify import _environment, parse
-from triage.filters import review_order, shortlist, worth_listing
+from triage.filters import is_taken, review_order, shortlist, worth_listing
 from triage.models import Issue, Rating
 from triage.scoring import final_score, should_email
 from triage.store import Store
@@ -24,7 +24,7 @@ def issue(number=1, days=1, **kw):
 
 def rating(**kw):
     base = dict(confidence=90, mergeability=90, kind="bug", reproducible="yes", needs_buy_in=False,
-                claimed=False, effort="hours", summary="s", why="w", risks="r")
+                claimed=False, claim_evidence="None found", effort="hours", summary="s", why="w", risks="r")
     return Rating(**(base | kw))
 
 
@@ -116,3 +116,12 @@ def test_agents_get_no_other_credentials(monkeypatch):
 def test_digest_escapes_html():
     html = digest.render_html([(issue(title="<script>"), rating(why="<b>"), 90)])
     assert "<script>" not in html and "&lt;script&gt;" in html and "&lt;b&gt;" in html
+
+
+@pytest.mark.parametrize("text,taken", [
+    ("/assign", True), ("I'd like this one.\n/assign @me", True), ("take", True), (".take", True),
+    ("/unassign", False), ("I'll take a look at the logs", False), ("see src/assign", False),
+])
+def test_bot_command_claims(text, taken):
+    comment = {"author": "a", "role": "NONE", "date": "2026-12-20", "text": text}
+    assert is_taken(issue(comments=[comment])) is taken

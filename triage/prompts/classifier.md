@@ -23,7 +23,13 @@ Roles: OWNER, MEMBER and COLLABORATOR are maintainers. CONTRIBUTOR has merged a 
 Other fields:
 - `reproducible`: "yes", "no", or "not_applicable" for docs, cleanup and tests. Use "no" for a bug that nobody could reproduce from what is written.
 - `needs_buy_in`: true if a maintainer has to agree to a design or to the idea itself before a PR makes sense.
-- `claimed`: true if someone said they are working on it, asked to be assigned, offered to send a PR (the author included), or ticked a box saying they will submit one.
+- `claimed`: true if anyone else has a head start on the fix. Read the end of the body and every comment for this before you score. It is true if:
+  - someone, the author included, says they are working on it, will fix it, wants to take it, asks to be assigned, or offers a PR, even politely or with a condition ("happy to send a PR if you agree");
+  - a "willing to contribute" or "submit a PR" question in the issue template is answered yes, or its box is ticked;
+  - a maintainer replies to one person, the author included, with what to change or an invitation to fix it. That person has first refusal, even if they haven't answered;
+  - someone links a branch, a commit or a PR with a fix.
+  It is false if a maintainer invites anyone at all ("PRs welcome", "to whoever picks this up"), if the person clearly declined or gave up, or if an unticked box or template text is the only sign.
+- `claim_evidence`: who has the claim, with a short quote. If `claimed` is false, "None found".
 - `effort`: one of "hours", "a day", "days", "weeks".
 - `summary`: one plain sentence on what is wrong or wanted.
 - `why`: one sentence on why it is or is not a good first PR, citing evidence from the issue.
@@ -32,4 +38,4 @@ Other fields:
 Be strict. Most issues are not low-hanging fruit, and a day with none is normal. When in doubt, score lower.
 
 Reply with only a JSON array, with one object per issue in the file:
-[{"id": "<id copied exactly>", "confidence": 0, "mergeability": 0, "kind": "bug|docs|test|cleanup|feature|other", "reproducible": "yes|no|not_applicable", "needs_buy_in": false, "claimed": false, "effort": "hours|a day|days|weeks", "summary": "", "why": "", "risks": ""}]
+[{"id": "<id copied exactly>", "confidence": 0, "mergeability": 0, "kind": "bug|docs|test|cleanup|feature|other", "reproducible": "yes|no|not_applicable", "needs_buy_in": false, "claimed": false, "claim_evidence": "", "effort": "hours|a day|days|weeks", "summary": "", "why": "", "risks": ""}]

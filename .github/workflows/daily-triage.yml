@@ -2,7 +2,9 @@ name: Daily triage
 
 on:
   schedule:
-    - cron: "17 13 * * *"   # 8:17 New York time in winter, 9:17 in summer
+    # Wakes up every half hour, and the first wake-up after 6pm New York time does
+    # the day's run. See triage/schedule.py for why.
+    - cron: "4,34 * * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -25,7 +27,26 @@ env:
   MODE: ${{ inputs.mode || 'send' }}
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: due
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+          scripts/restore_state.sh
+          due=$(python3 -m triage.schedule data/last_run)
+          echo "due=$due" | tee -a "$GITHUB_OUTPUT"
+
   triage:
+    needs: check
+    if: needs.check.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -39,13 +60,15 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code@2.1.358
 
       - name: Restore the record of examined issues
+        run: scripts/restore_state.sh
+
+      # Marked before the work starts: a run that fails is reported once by GitHub,
+      # and isn't repeated every half hour.
+      - name: Mark today's run as started
+        if: env.MODE == 'send'
         run: |
-          mkdir -p data
-          # Stop if the branch exists but can't be read: an empty record would repeat emails.
-          if [ -n "$(git ls-remote --heads origin state)" ]; then
-            git fetch -q --depth=1 origin state
-            git show FETCH_HEAD:state.json > data/state.json
-          fi
+          date -u +%Y-%m-%dT%H:%M:%S+00:00 > data/last_run
+          scripts/save_state.sh
 
       - name: Find and rate issues
         run: python -m triage run ${LIMIT:+--limit "$LIMIT"}

@@ -42,6 +42,7 @@ class Rating:
     reproducible: str           # yes, no or not_applicable
     needs_buy_in: bool
     claimed: bool
+    claim_evidence: str
     effort: str
     summary: str
     why: str
