@@ -1,17 +1,21 @@
 # triage-agent
 
-Every morning this finds new open source issues that would make an easy first PR, and emails the ones that pass a strict bar. If nothing passes, it sends nothing. It only rates issues; it never tries to solve them.
+Every evening this finds new open source issues that would make an easy first PR, and emails the ones that pass a strict bar. If nothing passes, it sends nothing. It only rates issues; it never tries to solve them.
 
 ## How it works
 
 1. **List** (`triage/github.py`): reads recent open issues from the repositories in `config.yaml`.
-2. **Filter** (`triage/filters.py`): drops issues that are assigned, old, debated, already have a PR, or were examined before. This uses no Claude usage.
+2. **Filter** (`triage/filters.py`): drops issues that are assigned, old, debated, already have a PR or a `/assign`-style claim, or were examined before. This uses no Claude usage.
 3. **Rate** (`triage/classify.py`): a Claude Code orchestrator starts one subagent per batch of issues. Each issue gets two scores: `confidence` (is it small, clear and doable?) and `mergeability` (would an outsider's PR merge without a fight?). The instructions are in `triage/prompts/`.
-4. **Decide** (`triage/scoring.py`): averages the two and adds a small bonus for newer issues and better-known repositories. An issue that is claimed, needs maintainer buy-in or can't be reproduced is never emailed.
+4. **Decide** (`triage/scoring.py`): averages the two and adds a small bonus for newer issues and better-known repositories. An issue that someone has claimed or been invited to fix, needs maintainer buy-in or can't be reproduced is never emailed.
 5. **Record** (`triage/store.py`): saves every examined issue to `state.json` on the `state` branch, before the email goes out, so an issue is never emailed twice.
 6. **Email** (`triage/emailer.py`): SMTP.
 
 A rejected issue is looked at again only if a maintainer later gives it a beginner label.
+
+## Schedule
+
+It runs once a day, soon after 6pm New York time. GitHub can start scheduled workflows hours late, so the workflow wakes up every half hour and the first wake-up after 6pm does the work (`triage/schedule.py`). The others stop after a few seconds.
 
 ## Cost
 

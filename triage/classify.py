@@ -19,7 +19,7 @@ from .models import Issue, Rating
 
 log = logging.getLogger(__name__)
 PROMPTS = Path(__file__).parent / "prompts"
-BODY_CHARS, COMMENT_CHARS, TEXT_CHARS = 4000, 600, 400
+BODY_CHARS, COMMENT_CHARS, TEXT_CHARS = 6000, 1000, 400
 
 SCHEMA = {
     "type": "object",
@@ -27,7 +27,7 @@ SCHEMA = {
     "properties": {"ratings": {"type": "array", "items": {
         "type": "object",
         "required": ["id", "confidence", "mergeability", "kind", "reproducible", "needs_buy_in",
-                     "claimed", "effort", "summary", "why", "risks"],
+                     "claimed", "claim_evidence", "effort", "summary", "why", "risks"],
         "properties": {
             "id": {"type": "string"},
             "confidence": {"type": "integer", "minimum": 0, "maximum": 100},
@@ -36,6 +36,7 @@ SCHEMA = {
             "reproducible": {"type": "string", "enum": ["yes", "no", "not_applicable"]},
             "needs_buy_in": {"type": "boolean"},
             "claimed": {"type": "boolean"},
+            "claim_evidence": {"type": "string"},
             "effort": {"type": "string"},
             "summary": {"type": "string"},
             "why": {"type": "string"},
@@ -125,7 +126,7 @@ def parse(stdout: str, stderr: str, returncode: int, expected: set[str]) -> dict
         key = item.pop("id")
         if key not in expected:
             continue
-        for name in ("summary", "why", "risks", "kind", "effort"):
+        for name in ("summary", "why", "risks", "kind", "effort", "claim_evidence"):
             item[name] = _clip(" ".join(item[name].split()), TEXT_CHARS)
         ratings[key] = Rating(**{name: item[name] for name in Rating.__dataclass_fields__})
     if not ratings:
@@ -134,4 +135,8 @@ def parse(stdout: str, stderr: str, returncode: int, expected: set[str]) -> dict
 
 
 def _clip(text: str, limit: int) -> str:
-    return text if len(text) <= limit else text[:limit] + " [cut]"
+    """Cut the middle out of long text. Offers to send a PR are usually at the end."""
+    if len(text) <= limit:
+        return text
+    tail = limit // 3
+    return text[:limit - tail] + " [cut] " + text[-tail:]

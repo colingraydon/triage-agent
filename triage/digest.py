@@ -24,7 +24,7 @@ def render_text(picks: list[Pick]) -> str:
     for issue, r, score in picks:
         lines += [f"[{score}] {issue.title}", f"  {issue.key} | {_facts(issue, r)}",
                   f"  Confidence {r.confidence}, mergeability {r.mergeability}",
-                  f"  {r.summary}", f"  Why: {r.why}", f"  Risks: {r.risks}", f"  {issue.url}", ""]
+                  f"  {r.summary}", f"  Why: {r.why}", f"  Risks: {r.risks}", f"  Claims: {r.claim_evidence}", f"  {issue.url}", ""]
     return "\n".join(lines) or "Nothing scored high enough.\n"
 
 
@@ -41,7 +41,8 @@ def render_html(picks: list[Pick]) -> str:
             f'mergeability {r.mergeability}</span>'
             f'<div style="margin-top:6px;">{escape(r.summary)}</div>'
             f'<div style="margin-top:4px;"><b>Why:</b> {escape(r.why)}</div>'
-            f'<div style="margin-top:4px;"><b>Risks:</b> {escape(r.risks)}</div></div>'
+            f'<div style="margin-top:4px;"><b>Risks:</b> {escape(r.risks)}</div>'
+            f'<div style="margin-top:4px;"><b>Claims:</b> {escape(r.claim_evidence)}</div></div>'
         )
     if not picks:
         parts.append("<p>Nothing scored high enough.</p>")

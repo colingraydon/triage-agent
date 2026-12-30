@@ -1,9 +1,14 @@
 """Free checks that run before Claude sees anything."""
 
+import re
 from datetime import datetime
 
 from .models import Issue
 from .store import Store
+
+
+# Comments that ask a project's bot for the issue: "/assign", "/take", "take", ".take"
+CLAIM_COMMAND = re.compile(r"^\s*(/(assign|take|claim)\b.*|[./]?take)\s*$", re.IGNORECASE | re.MULTILINE)
 
 
 def worth_listing(issue: Issue, config: dict, store: Store, now: datetime | None = None) -> bool:
@@ -18,8 +23,10 @@ def worth_listing(issue: Issue, config: dict, store: Store, now: datetime | None
 
 
 def is_taken(issue: Issue) -> bool:
-    """Someone already has a PR open for it, or one has been merged."""
-    return any(state in ("OPEN", "MERGED") for state in issue.linked_prs)
+    """Someone has a PR open or merged for it, or has claimed it with a bot command.
+    Claims in plain words are left to the classifier."""
+    return (any(state in ("OPEN", "MERGED") for state in issue.linked_prs)
+            or any(CLAIM_COMMAND.search(c["text"]) for c in issue.comments))
 
 
 def review_order(issues: list[Issue]) -> list[Issue]:
