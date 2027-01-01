@@ -1,10 +1,11 @@
 """Decides whether the daily run is due.
 
 GitHub often starts scheduled workflows hours late, so one cron entry can't hit a
-time of day. The workflow wakes up often instead, and the first wake-up after
-6pm New York time does the day's run. One that comes shortly before 6pm waits for
-it, because the next could be hours away. Uses only the standard library, so that
-the check needs no install step.
+time of day. The workflow asks to be woken often instead, and the first wake-up
+after noon New York time does the day's run. In practice wake-ups come 5 to 8
+hours apart, so one that comes after 9am waits for noon. That gives a 9-hour
+window to get the report out by 6pm. Uses only the standard library, so that the
+check needs no install step.
 
     python3 -m triage.schedule data/last_run    waits if needed, then prints true or false
 """
@@ -15,9 +16,9 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-RUN_AT = time(18, 0, tzinfo=ZoneInfo("America/New_York"))
-WINDOW = timedelta(hours=12)  # later than this, wait for the next evening
-MAX_WAIT = timedelta(hours=1)
+RUN_AT = time(12, 0, tzinfo=ZoneInfo("America/New_York"))
+WINDOW = timedelta(hours=12)  # later than this, wait for the next day
+MAX_WAIT = timedelta(hours=3)
 
 
 def is_due(now: datetime, last_run: datetime | None) -> bool:
@@ -31,7 +32,7 @@ def is_due(now: datetime, last_run: datetime | None) -> bool:
 
 
 def time_to_wait(now: datetime) -> timedelta:
-    """How long until 6pm, if it is less than MAX_WAIT away. Otherwise zero."""
+    """How long until noon, if it is at most MAX_WAIT away. Otherwise zero."""
     left = datetime.combine(now.astimezone(RUN_AT.tzinfo).date(), RUN_AT) - now
     return left if timedelta(0) < left <= MAX_WAIT else timedelta(0)
 

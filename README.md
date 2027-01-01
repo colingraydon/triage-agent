@@ -1,6 +1,6 @@
 # triage-agent
 
-Every evening this finds new open source issues that would make an easy first PR, and emails the ones that pass a strict bar. If nothing passes, it sends nothing. It only rates issues; it never tries to solve them.
+Every day this finds new open source issues that would make an easy first PR, and emails the ones that pass a strict bar. If nothing passes, it sends nothing. It only rates issues; it never tries to solve them.
 
 ## How it works
 
@@ -15,7 +15,7 @@ A rejected issue is looked at again only if a maintainer later gives it a beginn
 
 ## Schedule
 
-It runs once a day, soon after 6pm New York time. GitHub can start scheduled workflows hours late, so the workflow wakes up every half hour and the first wake-up after 6pm does the work (`triage/schedule.py`). One that comes less than an hour early waits for 6pm. The others stop after a few seconds.
+It runs once a day, at noon New York time or as soon after as GitHub allows, with the aim of emailing by 6pm. GitHub can start scheduled workflows hours late, so the workflow asks to be woken every half hour, and the first wake-up after noon does the work (`triage/schedule.py`). One that comes after 9am waits for noon. The others stop after a few seconds.
 
 ## Cost
 

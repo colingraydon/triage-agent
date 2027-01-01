@@ -2,8 +2,8 @@ name: Daily triage
 
 on:
   schedule:
-    # Wakes up every half hour, and the first wake-up after 6pm New York time does
-    # the day's run. See triage/schedule.py for why.
+    # Asks for a wake-up every half hour (GitHub gives far fewer). The first one
+    # after noon New York time does the day's run. See triage/schedule.py for why.
     - cron: "4,34 * * * *"
   workflow_dispatch:
     inputs:
@@ -29,7 +29,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 75   # it can wait up to an hour for 6pm
+    timeout-minutes: 200   # it can wait up to three hours for noon
     outputs:
       due: ${{ steps.due.outputs.due }}
     steps:
