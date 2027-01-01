@@ -2,19 +2,22 @@
 
 GitHub often starts scheduled workflows hours late, so one cron entry can't hit a
 time of day. The workflow wakes up often instead, and the first wake-up after
-6pm New York time does the day's run. Uses only the standard library, so that
+6pm New York time does the day's run. One that comes shortly before 6pm waits for
+it, because the next could be hours away. Uses only the standard library, so that
 the check needs no install step.
 
-    python3 -m triage.schedule data/last_run    prints true or false
+    python3 -m triage.schedule data/last_run    waits if needed, then prints true or false
 """
 
 import sys
+import time as clock
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 RUN_AT = time(18, 0, tzinfo=ZoneInfo("America/New_York"))
 WINDOW = timedelta(hours=12)  # later than this, wait for the next evening
+MAX_WAIT = timedelta(hours=1)
 
 
 def is_due(now: datetime, last_run: datetime | None) -> bool:
@@ -27,7 +30,14 @@ def is_due(now: datetime, last_run: datetime | None) -> bool:
     return last_run is None or last_run < start
 
 
+def time_to_wait(now: datetime) -> timedelta:
+    """How long until 6pm, if it is less than MAX_WAIT away. Otherwise zero."""
+    left = datetime.combine(now.astimezone(RUN_AT.tzinfo).date(), RUN_AT) - now
+    return left if timedelta(0) < left <= MAX_WAIT else timedelta(0)
+
+
 if __name__ == "__main__":
     path = Path(sys.argv[1])
     last = datetime.fromisoformat(path.read_text().strip()) if path.exists() else None
+    clock.sleep(time_to_wait(datetime.now(timezone.utc)).total_seconds())
     print(str(is_due(datetime.now(timezone.utc), last)).lower())

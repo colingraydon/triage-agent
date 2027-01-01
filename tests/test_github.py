@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from triage.github import GitHub
@@ -70,3 +72,44 @@ def test_one_broken_repo_is_reported_but_most_broken_stops_the_run(github, monke
     assert github.list_all(config("a/b", "c/d", "bad/x")) == (["a/b", "c/d"], ["bad/x"])
     with pytest.raises(RuntimeError, match="2 of 3"):
         github.list_all(config("a/b", "bad/x", "bad/y"))
+
+
+class Reply:
+    def __init__(self, status, text="{}", headers=None):
+        self.status_code, self.text, self.headers, self.ok = status, text, headers or {}, status < 400
+
+    def json(self):
+        return json.loads(self.text)
+
+
+@pytest.fixture
+def replies(github, monkeypatch):
+    """Queue up HTTP replies. Returns (queue, list of waits)."""
+    queue, waits = [], []
+    monkeypatch.setattr(github.session, "post", lambda *a, **k: queue.pop(0))
+    monkeypatch.setattr("triage.github.time.sleep", waits.append)
+    return queue, waits
+
+
+def test_throttled_requests_are_retried(github, replies):
+    queue, waits = replies
+    queue += [Reply(403), Reply(200, '{"errors": [{"message": "You have exceeded a secondary rate limit"}]}'),
+              Reply(429, headers={"Retry-After": "300"}), Reply(200, '{"data": 1}')]
+    assert github._query("q", {}) == 1
+    assert waits == [60, 120, 300]
+
+
+def test_giving_up_says_what_github_said(github, replies):
+    queue, waits = replies
+    queue += [Reply(403, "slow down")] * 4
+    with pytest.raises(RuntimeError, match="403: slow down"):
+        github._query("q", {})
+    assert len(waits) == 3
+
+
+def test_other_errors_are_not_retried(github, replies):
+    queue, waits = replies
+    queue.append(Reply(401, "bad credentials"))
+    with pytest.raises(RuntimeError, match="401"):
+        github._query("q", {})
+    assert waits == []
