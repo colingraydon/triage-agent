@@ -29,7 +29,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 75   # it can wait up to an hour for 6pm
     outputs:
       due: ${{ steps.due.outputs.due }}
     steps:

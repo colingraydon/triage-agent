@@ -1,11 +1,14 @@
 """Reads issues from GitHub's GraphQL API, in two steps to stay within the
 1,000 points an hour that a workflow's own token gets: a cheap listing of every
-repository, then the full text of only the issues worth a look."""
+repository, then the full text of only the issues worth a look.
+
+Requests go out one at a time. GitHub also limits bursts, to about 60 seconds of
+its own processing time per minute, and parallel requests go over that."""
 
 import logging
 import os
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
+import time
 from datetime import datetime
 
 import requests
@@ -16,6 +19,7 @@ from .models import Issue
 
 log = logging.getLogger(__name__)
 API = "https://api.github.com/graphql"
+THROTTLE_WAITS = (60, 120, 240)  # seconds to wait before each retry
 
 LIST_QUERY = """
 query($owner: String!, $name: String!, $labels: [String!]) {
@@ -56,8 +60,15 @@ class GitHub:
         self.session.headers.update({"Authorization": f"bearer {token}", "User-Agent": "triage-agent"})
 
     def _query(self, query: str, variables: dict) -> dict:
-        resp = self.session.post(API, json={"query": query, "variables": variables}, timeout=60)
-        resp.raise_for_status()
+        for wait in (*THROTTLE_WAITS, None):
+            resp = self.session.post(API, json={"query": query, "variables": variables}, timeout=60)
+            if wait is None or not _is_throttled(resp):
+                break
+            wait = max(wait, int(resp.headers.get("Retry-After", 0)))
+            log.warning("GitHub is throttling us (%d): waiting %ds", resp.status_code, wait)
+            time.sleep(wait)
+        if not resp.ok:
+            raise RuntimeError(f"GitHub answered {resp.status_code}: {resp.text[:300]}")
         payload = resp.json()
         if payload.get("errors"):
             raise RuntimeError(payload["errors"][0].get("message", "GraphQL error"))
@@ -95,8 +106,7 @@ class GitHub:
                 log.warning("%s: %s", repo, exc)
                 return repo, None
 
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            results = list(pool.map(fetch, repos))
+        results = [fetch(item) for item in repos]
         failed = [repo for repo, found in results if found is None]
         if len(failed) > len(repos) / 2:
             raise RuntimeError(f"{len(failed)} of {len(repos)} repositories could not be read")
@@ -125,6 +135,11 @@ class GitHub:
                     issue.linked_prs.append(source["state"])
             done.append(issue)
         return done
+
+
+def _is_throttled(resp: requests.Response) -> bool:
+    """GitHub reports throttling as a 403, a 429, or a 200 with an error in it."""
+    return resp.status_code in (403, 429) or (resp.ok and "secondary rate limit" in resp.text[:1000])
 
 
 def _gh_cli_token() -> str:

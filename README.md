@@ -15,7 +15,7 @@ A rejected issue is looked at again only if a maintainer later gives it a beginn
 
 ## Schedule
 
-It runs once a day, soon after 6pm New York time. GitHub can start scheduled workflows hours late, so the workflow wakes up every half hour and the first wake-up after 6pm does the work (`triage/schedule.py`). The others stop after a few seconds.
+It runs once a day, soon after 6pm New York time. GitHub can start scheduled workflows hours late, so the workflow wakes up every half hour and the first wake-up after 6pm does the work (`triage/schedule.py`). One that comes less than an hour early waits for 6pm. The others stop after a few seconds.
 
 ## Cost
 
